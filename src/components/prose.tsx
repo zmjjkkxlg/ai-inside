@@ -192,15 +192,6 @@ export function MiniDiagram({
   );
 }
 
-export function KeyTerm({ term, children }: { term: string; children: ReactNode }) {
-  return (
-    <span className="key-term">
-      <span className="key-term-name">{term}</span>
-      {children}
-    </span>
-  );
-}
-
 export function MarkList({
   items,
   cross = false,

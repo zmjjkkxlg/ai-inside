@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
-import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
+import { Pause, Play } from 'lucide-react';
+import { LabBtn, LabNote, LabSlider, StatTile } from '../components/lab-kit';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { useCanvas } from '../lib/canvas';
-import { clamp, roundRect } from '../lib/math';
+import { roundRect } from '../lib/math';
 
 type PresetKey = 'shear' | 'rotate' | 'stretch' | 'mirror' | 'flatten';
 

@@ -7,5 +7,3 @@ import { act6 } from './act6';
 
 export const ACTS = [act1, act2, act3, act4, act5, act6];
 export const CHAPTERS = ACTS.flatMap((act) => act.chapters);
-
-export const TOTAL_CHAPTERS = CHAPTERS.length;

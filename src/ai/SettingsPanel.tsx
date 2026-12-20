@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle, Save, Trash2, Zap } from 'lucide-react';
 import type { AiConfigPatch, AiConfigPublic, ProviderPreset } from './types';
+import { isAiConfigured } from '../shared/ai-config';
 
 function Toggle({
   checked,
@@ -138,7 +139,7 @@ export function SettingsPanel({
     }
   };
 
-  const configured = !!baseUrl.trim() && !!model.trim() && (hasKey || keyInput.trim() !== '' || /127\.0\.0\.1|localhost/.test(baseUrl));
+  const configured = isAiConfigured({ baseUrl, model, hasKey: hasKey || keyInput.trim() !== '' });
 
   return (
     <div className="ai-panel-body ai-settings">

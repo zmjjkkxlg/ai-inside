@@ -1,7 +1,6 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   ArrowUp,
   BookOpen,
   Check,
@@ -14,14 +13,13 @@ import {
   ListChecks,
   Quote,
   Target,
-  TriangleAlert,
   X,
 } from 'lucide-react';
 import type { Act, Chapter } from '../types';
 import { ACTS, CHAPTERS } from '../content';
 import { ChapterContext, useProgress } from '../lib/context';
 import { goSection } from '../lib/nav';
-import { LabFrame, LabResetProvider } from '../components/LabFrame';
+import { LabResetProvider } from '../components/LabFrame';
 import { Quiz } from '../components/Quiz';
 
 function accentInk(hex: string) {

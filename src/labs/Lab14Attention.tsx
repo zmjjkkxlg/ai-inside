@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle } from '../components/lab-kit';
+import { LabBtn, LabSegmented, LabSlider, LabToggle } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
 import { clamp, roundRect, softmax, withAlpha } from '../lib/math';
 
@@ -131,8 +131,7 @@ export default function Lab14Attention() {
   const q = clamp(query, 0, n - 1);
   const headInfo = HEADS[head];
 
-  const { rawScores, weights } = useMemo(() => {
-    const raw: number[][] = [];
+  const { weights } = useMemo(() => {
     const w: number[][] = [];
     for (let i = 0; i < n; i++) {
       const scores: number[] = [];
@@ -140,12 +139,11 @@ export default function Lab14Attention() {
         const s = rawLogit(tokens, i, j, head);
         scores.push(causal && j > i ? -Infinity : s);
       }
-      raw.push(scores);
       const finite = scores.map((s) => (Number.isFinite(s) ? s / temp : -1e9));
       const probs = softmax(finite, 1);
       w.push(probs.map((p, j) => (Number.isFinite(scores[j]) ? p : 0)));
     }
-    return { rawScores: raw, weights: w };
+    return { weights: w };
   }, [tokens, head, temp, causal, n]);
 
   const usePreset = (key: string) => {
@@ -226,7 +224,6 @@ export default function Lab14Attention() {
     const baseY = chipY + chipH;
     const row = weights[q];
     const maxW = Math.max(...row);
-    const arcTop = chipY + chipH + 8;
     const arcBottomLimit = 240;
 
     // draw weaker arcs first

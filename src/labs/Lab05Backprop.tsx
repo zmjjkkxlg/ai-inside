@@ -55,7 +55,6 @@ function forward(x1: number, x2: number, w1: number, w2: number, b: number, y: n
   return { m1, m2, u, a, L };
 }
 
-const fmt = (v: number) => (v >= 0 ? ' ' : '−') + Math.abs(v).toFixed(3);
 const num = (v: number) => (v >= 0 ? v.toFixed(3) : `−${Math.abs(v).toFixed(3)}`);
 
 export default function Lab05Backprop() {

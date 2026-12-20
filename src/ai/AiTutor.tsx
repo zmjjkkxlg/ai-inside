@@ -20,6 +20,7 @@ import { SkillsPanel } from './SkillsPanel';
 import { MemoryPanel } from './MemoryPanel';
 import { HistoryPanel } from './HistoryPanel';
 import { SkillIcon } from './icons';
+import { conversationTitleFrom, DEFAULT_CONVERSATION_TITLE, isAiConfigured } from '../shared/ai-config';
 import type {
   AiConfigPublic,
   ChatMessage,
@@ -52,11 +53,6 @@ const SUGGESTIONS: Record<string, string[]> = {
 
 function newId(): string {
   return `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function isConfigured(cfg: AiConfigPublic | null): boolean {
-  if (!cfg) return false;
-  return !!cfg.baseUrl && !!cfg.model && (cfg.hasKey || /127\.0\.0\.1|localhost/.test(cfg.baseUrl));
 }
 
 export function AiTutor({
@@ -228,7 +224,7 @@ export function AiTutor({
       const text = (raw ?? draft).trim();
       if (!text || streamingRef.current) return;
 
-      if (!isConfigured(config)) {
+      if (!isAiConfigured(config)) {
         setPanel('settings');
         setSize('expanded');
         if (raw === undefined) setDraft(text);
@@ -260,7 +256,7 @@ export function AiTutor({
           c.id === cid
             ? {
                 ...c,
-                title: c.messages.length === 0 && c.title === '新对话' ? text.slice(0, 24) : c.title,
+                title: c.messages.length === 0 && c.title === DEFAULT_CONVERSATION_TITLE ? conversationTitleFrom(text) : c.title,
                 updatedAt: Date.now(),
                 messages: [...c.messages, userMsg],
               }
@@ -293,7 +289,7 @@ export function AiTutor({
     const lastUser = [...conv.messages].reverse().find((m) => m.role === 'user');
     if (!lastUser) return;
 
-    if (!isConfigured(config)) {
+    if (!isAiConfigured(config)) {
       openSettings();
       return;
     }
@@ -395,7 +391,7 @@ export function AiTutor({
 
   if (!bridge) return null;
 
-  const configured = isConfigured(config);
+  const configured = isAiConfigured(config);
   const sizeClass = size === 'expanded' ? 'is-expanded' : size === 'compact' ? 'is-compact' : 'is-peek';
   const panelOpen = panel !== 'none';
   const lastMsg = messages[messages.length - 1];

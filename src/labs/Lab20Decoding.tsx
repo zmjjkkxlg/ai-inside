@@ -3,7 +3,7 @@ import { Dices } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, roundRect, withAlpha } from '../lib/math';
+import { mulberry32, roundRect, withAlpha } from '../lib/math';
 
 type Strategy = 'greedy' | 'beam' | 'sample';
 type Choice = { t: string; p: number };
@@ -124,12 +124,6 @@ const GREEDY_PATH = (() => {
   return { sub, adv, act, key, prob: sub.p * adv.p * act.p, steps };
 })();
 
-function greedyOfProbs(probs: number[]) {
-  let best = 0;
-  for (let i = 1; i < probs.length; i++) if (probs[i] > probs[best]) best = i;
-  return best;
-}
-
 function adjustedProbs(choices: Choice[], T: number, topK: number, topP: number) {
   const n = choices.length;
   const scaled = choices.map((c) => Math.pow(c.p, 1 / Math.max(0.05, T)));
@@ -236,8 +230,6 @@ export default function Lab20Decoding() {
     return map;
   }, [strategy, beamResults, sampleData]);
 
-  const leafInTree = (key: string) => LEAF_BY_KEY.get(key);
-
   const draw = (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => {
     const color = STRAT_COLOR[strategy];
     ctx.fillStyle = '#080c13';
@@ -268,7 +260,6 @@ export default function Lab20Decoding() {
       const ls = LEAVES.filter((l) => l.s === s);
       return (leafY(ls[0].leafIndex) + leafY(ls[ls.length - 1].leafIndex)) / 2;
     };
-    const advKeyOf = (s: number, a: number) => `${s}-${a}`;
     const advY = (s: number, a: number) => {
       const ls = LEAVES.filter((l) => l.s === s && l.a === a);
       return (leafY(ls[0].leafIndex) + leafY(ls[ls.length - 1].leafIndex)) / 2;
@@ -304,14 +295,14 @@ export default function Lab20Decoding() {
     };
 
     // root -> subjects
-    SUBJECTS.forEach((sub, s) => {
+    SUBJECTS.forEach((_sub, s) => {
       const p = bez(ox + cols[0] + widths[0] / 2, rootY, ox + cols[1] - widths[1] / 2, subjY(s));
       edgeDraws.push({ p, w: edgeW.get(`r-s${s}`) || 0 });
     });
     // subjects -> adverbs (display top 2)
     SUBJECTS.forEach((sub, s) => {
       const advs = TRANS[sub.t].slice(0, 2);
-      advs.forEach((adv, a) => {
+      advs.forEach((_adv, a) => {
         const p = bez(ox + cols[1] + widths[1] / 2, subjY(s), ox + cols[2] - widths[2] / 2, advY(s, a));
         edgeDraws.push({ p, w: edgeW.get(`s${s}-a${s}-${a}`) || 0 });
       });

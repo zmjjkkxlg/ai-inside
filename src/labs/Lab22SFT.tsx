@@ -3,7 +3,7 @@ import { Pause, Play, RotateCcw, Zap } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, roundRect, withAlpha } from '../lib/math';
+import { clamp, roundRect } from '../lib/math';
 
 type Task = { key: string; label: string; instruction: string; input: string; response: string; base: string };
 
@@ -46,8 +46,6 @@ function chunk(text: string): string[] {
   return text.match(/[A-Za-z0-9]+|[\u4e00-\u9fa5]{1,2}|[^\sA-Za-z0-9\u4e00-\u9fa5]/g) ?? [];
 }
 
-const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 2.2);
-
 export default function Lab22SFT() {
   const [taskIdx, setTaskIdx] = useState(0);
   const [instruction, setInstruction] = useState(TASKS[0].instruction);
@@ -68,7 +66,6 @@ export default function Lab22SFT() {
     const eff = e * lrMul * (1 - 0.5 * noise);
     return clamp((1 - Math.exp(-0.55 * eff)) * maskFactor * (1 - 0.28 * noise), 0, 1);
   };
-  const followFinal = followAt(epochs);
   const followNow = followAt(epochs * p);
   const forgetting = clamp(Math.max(0, epochs - 5) * 0.06 + Math.max(0, lrMul - 1.8) * 0.12, 0, 0.45);
   const generalFinal = clamp(0.86 - forgetting - 0.07 * noise, 0, 1);

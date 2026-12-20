@@ -8,7 +8,6 @@ type Mode = 'regression' | 'classification';
 type LossKind = 'mse' | 'mae' | 'huber';
 
 const CLASS_NAMES = ['猫', '狗', '狐狸'];
-const CLASS_COLORS = ['#ff7a4d', '#5b8bff', '#f1cf5a'];
 
 function regLoss(e: number, kind: LossKind, delta: number) {
   const a = Math.abs(e);

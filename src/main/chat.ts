@@ -1,7 +1,8 @@
 import type { BrowserWindow } from 'electron';
 import { loadConfig } from './config';
 import { getSkill, SKILLS } from './skills';
-import { loadStore, saveStore, newId, type ChatMessage } from './memory';
+import { addMemory, loadStore, saveStore, newId, type ChatMessage } from './memory';
+import { conversationTitleFrom, DEFAULT_CONVERSATION_TITLE, hasKeyOrLocal, isAiConfigured } from '../shared/ai-config';
 
 export interface ChatPayload {
   conversationId: string;
@@ -101,10 +102,6 @@ function endpoint(baseUrl: string, suffix: string): string {
   return `${baseUrl.replace(/\/+$/, '')}${suffix}`;
 }
 
-function hasKeyOrLocal(baseUrl: string, apiKey: string): boolean {
-  return !!apiKey || /127\.0\.0\.1|localhost/.test(baseUrl);
-}
-
 function summarizeError(text: string): string {
   try {
     const j = JSON.parse(text);
@@ -171,7 +168,7 @@ export async function runChat(win: BrowserWindow, requestId: string, payload: Ch
   if (!conv) {
     conv = {
       id: payload.conversationId,
-      title: payload.message.trim().slice(0, 24) || '新对话',
+      title: conversationTitleFrom(payload.message),
       chapterId: payload.chapterId,
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -198,10 +195,10 @@ export async function runChat(win: BrowserWindow, requestId: string, payload: Ch
     conv.messages.push({ id: newId('m'), role: 'user', content: payload.message, ts: Date.now() });
   }
   conv.updatedAt = Date.now();
-  if (conv.title === '新对话' && payload.message.trim()) conv.title = payload.message.trim().slice(0, 24);
+  if (conv.title === DEFAULT_CONVERSATION_TITLE && payload.message.trim()) conv.title = conversationTitleFrom(payload.message);
   saveStore(store);
 
-  if (!cfg.baseUrl || !hasKeyOrLocal(cfg.baseUrl, cfg.apiKey) || !cfg.model) {
+  if (!isAiConfigured({ baseUrl: cfg.baseUrl, model: cfg.model, hasKey: !!cfg.apiKey })) {
     send({ type: 'error', message: '还没有配置 AI。请点击右上角的设置，填写 API 地址、Key 与模型名称。' });
     return;
   }
@@ -225,12 +222,7 @@ export async function runChat(win: BrowserWindow, requestId: string, payload: Ch
       c.updatedAt = Date.now();
     }
     if (memories.length && cfg.memoryEnabled) {
-      for (const m of memories) {
-        const content = m.slice(0, 300);
-        if (content && !s.memories.some((x) => x.content === content)) {
-          s.memories.push({ id: newId('mem'), content, createdAt: Date.now() });
-        }
-      }
+      for (const m of memories) addMemory(s, m);
     }
     saveStore(s);
     send({ type: 'done', content: finalContent, memories: cfg.memoryEnabled ? memories : [], aborted });

@@ -9,12 +9,16 @@ export function mulberry32(seed: number) {
   };
 }
 
-export function clamp(v: number, lo: number, hi: number) {
-  return Math.max(lo, Math.min(hi, v));
+export function gauss(rng: () => number) {
+  let u = 0;
+  let v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
-export function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
+export function clamp(v: number, lo: number, hi: number) {
+  return Math.max(lo, Math.min(hi, v));
 }
 
 export function sigmoid(x: number) {
@@ -30,54 +34,6 @@ export function softmax(logits: number[], temperature = 1) {
   const exps = scaled.map((l) => Math.exp(l - m));
   const sum = exps.reduce((a, b) => a + b, 0) || 1e-12;
   return exps.map((e) => e / sum);
-}
-
-/** Sample index from probability distribution with rng in [0,1). */
-export function sampleFrom(probs: number[], r: number) {
-  let acc = 0;
-  for (let i = 0; i < probs.length; i++) {
-    acc += probs[i];
-    if (r < acc) return i;
-  }
-  return probs.length - 1;
-}
-
-/** Top-k + top-p filtering on a probability distribution. Returns filtered & renormalized probs. */
-export function filterProbs(probs: number[], topK: number, topP: number) {
-  const n = probs.length;
-  const order = probs
-    .map((p, i) => ({ p, i }))
-    .sort((a, b) => b.p - a.p);
-  const kept = new Set<number>();
-  const k = Math.max(1, Math.min(n, topK));
-  for (let j = 0; j < k; j++) kept.add(order[j].i);
-  let cum = 0;
-  const passedP: number[] = [];
-  for (let j = 0; j < order.length; j++) {
-    const item = order[j];
-    if (!kept.has(item.i)) continue;
-    passedP.push(item.i);
-    cum += item.p;
-    if (cum >= topP - 1e-9) break;
-  }
-  const allowed = new Set(passedP.slice(0, k));
-  const out = probs.map((p, i) => (allowed.has(i) ? p : 0));
-  const sum = out.reduce((a, b) => a + b, 0) || 1;
-  return out.map((p) => p / sum);
-}
-
-export function formatNum(v: number, digits = 2) {
-  if (!Number.isFinite(v)) return '∞';
-  if (Math.abs(v) >= 1e9) return (v / 1e9).toFixed(digits) + 'B';
-  if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(digits) + 'M';
-  if (Math.abs(v) >= 1e4) return (v / 1e3).toFixed(digits) + 'K';
-  return Number(v.toFixed(digits)).toString();
-}
-
-export function fmtSci(v: number, digits = 2) {
-  if (v === 0) return '0';
-  if (Math.abs(v) >= 1e4 || Math.abs(v) < 1e-2) return v.toExponential(digits);
-  return v.toFixed(digits);
 }
 
 /** Solve Ax=b via Gaussian elimination with partial pivoting. */

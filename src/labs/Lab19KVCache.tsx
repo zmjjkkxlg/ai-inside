@@ -3,15 +3,13 @@ import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, roundRect, withAlpha } from '../lib/math';
+import { roundRect, withAlpha } from '../lib/math';
 
 type KVMode = 'mha' | 'gqa' | 'mqa';
 type DType = 'fp16' | 'int8';
 
-const QUERY_HEADS = 32;
 const HEAD_DIM = 128;
 const KV_HEADS: Record<KVMode, number> = { mha: 32, gqa: 8, mqa: 1 };
-const KV_LABEL: Record<KVMode, string> = { mha: 'MHA · 32 个 KV 头', gqa: 'GQA · 8 个 KV 头', mqa: 'MQA · 1 个 KV 头' };
 const MODE_NOTE: Record<KVMode, string> = {
   mha: '多头注意力：32 个查询头各自拥有独立的 K、V，表达力最强，缓存也最大。',
   gqa: '分组查询注意力：32 个查询头分成 8 组，每组共享一份 K、V。缓存直接省 4 倍，效果几乎不掉。',
@@ -112,7 +110,6 @@ export default function Lab19KVCache() {
     const stripY = 34;
     const stripH = 24;
     const colW = stripW / total;
-    const bw = Math.max(1, colW - 0.6);
     ctx.fillStyle = 'rgba(243,240,230,0.04)';
     roundRect(ctx, stripX, stripY, stripW, stripH, 6);
     ctx.fill();

@@ -4,7 +4,7 @@ import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { makeTextSprite, ThreeStage, type ThreeBuildApi, type ThreeHandle } from '../components/ThreeStage';
 import { useCanvas } from '../lib/canvas';
-import { clamp, roundRect, withAlpha } from '../lib/math';
+import { clamp, roundRect } from '../lib/math';
 
 type Mode = 'sin' | 'rope';
 

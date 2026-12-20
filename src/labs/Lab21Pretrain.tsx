@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw, Shuffle, StepForward } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
+import { LabBtn, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, roundRect, softmax, withAlpha } from '../lib/math';
+import { clamp, gauss, mulberry32, softmax } from '../lib/math';
 
 const CORPORA = [
   {
@@ -32,14 +32,6 @@ function buildData(text: string): Data {
   vocab.forEach((c, i) => map.set(c, i));
   const ids = chars.map((c) => map.get(c)!);
   return { chars, vocab, map, ids };
-}
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 }
 
 function initModel(V: number, seed = 7) {

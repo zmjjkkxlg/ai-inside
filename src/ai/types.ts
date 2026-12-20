@@ -100,8 +100,6 @@ export interface AiBridge {
   addMemory(content: string): Promise<MemoryEntry[]>;
   deleteMemory(id: string): Promise<MemoryEntry[]>;
   clearMemories(): Promise<MemoryEntry[]>;
-  clearAll(): Promise<StoreData>;
-  openExternal(url: string): Promise<void>;
   onStream(cb: (ev: StreamEvent) => void): () => void;
   copyText(text: string): Promise<void>;
 }
@@ -110,7 +108,6 @@ declare global {
   interface Window {
     aiInside?: {
       ai: AiBridge;
-      app: { info(): Promise<{ version: string; platform: string }> };
     };
   }
 }

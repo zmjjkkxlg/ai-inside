@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play, FastForward, Trash2, Shuffle, StepForward } from 'lucide-react';
+import { Pause, Play, FastForward, Trash2, StepForward } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';

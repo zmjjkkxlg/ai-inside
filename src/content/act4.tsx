@@ -1,5 +1,5 @@
 import type { Act } from '../types';
-import { B, Callout, CompareTable, FactCards, Formula, HL, MarkList, MiniDiagram, P, Prose, StepList, SubH } from '../components/prose';
+import { B, Callout, CompareTable, Formula, HL, MarkList, P, Prose, StepList, SubH } from '../components/prose';
 import Lab16 from '../labs/Lab16BPE';
 import Lab17 from '../labs/Lab17NextToken';
 import Lab18 from '../labs/Lab18Position';
@@ -304,7 +304,6 @@ export const act4: Act = {
       tags: ['分词', 'BPE', 'Token', '词表', '子词'],
       labTitle: 'BPE 分词手术台',
       labTeaser: '亲手一步步合并语料里的高频相邻对，再用学到的词表给自己的一句话分词，看 token 数怎么变化。',
-      labHint: '语料一开始只是一个个字和字母。每点一次“合并”，出现最多的相邻对就被粘成一个新词元，循环往复——这就是 GPT 学分词的方式（迷你版）。',
       objectives: [
         '说清为什么需要分词，以及 BPE 的合并思路',
         '理解词表大小与序列长度之间的权衡',
@@ -372,7 +371,6 @@ export const act4: Act = {
       tags: ['语言模型', '自回归', 'Logits', 'Softmax', '温度', '概率'],
       labTitle: '下一词概率实验室',
       labTeaser: '调温度、Top-k 和 Top-p，看候选词的概率柱怎样变形；按一下抽取，让随机数轮盘替你掷一次骰子。',
-      labHint: '大语言模型每生成一个词，只做一件事：给所有候选词打分，再按概率抽一个。调温度、Top-k、Top-p，看分布怎样变形；按“抽取”掷一次骰子。',
       objectives: [
         '用“预测下一个词”解释大模型如何生成整段文本',
         '理解 logits、softmax 与温度之间的关系',
@@ -440,7 +438,6 @@ export const act4: Act = {
       tags: ['位置编码', '正弦编码', 'RoPE', '相对位置', '长上下文外推'],
       labTitle: '位置编码转盘',
       labTeaser: '对比正弦热图与 RoPE 相似度矩阵，旋转 3D 螺旋，拖动 m、n 验证“只看相对距离”的神奇性质。',
-      labHint: '左边是编码矩阵，右边是三维螺旋。改位置 m、n 和频率对 k：看 RoPE 的相似度是不是只跟 m−n 有关，而和它们各自在哪无关。',
       objectives: [
         '解释为什么自注意力需要额外注入位置信息',
         '看懂正弦位置编码用多组频率构造“位置指纹”的思路',
@@ -508,7 +505,6 @@ export const act4: Act = {
       tags: ['KV Cache', '推理', 'Prefill', 'Decode', 'GQA', 'MQA', '显存'],
       labTitle: 'KV Cache 显存账本',
       labTeaser: '逐词生成看缓存逐列填满，关掉缓存对比计算量，切 MHA/GQA/MQA 与 FP16/INT8 看显存成倍变化。',
-      labHint: '按“开始生成”，看缓存一列列被填满；关掉 KV Cache 对比总计算量，再切换 MHA / GQA / MQA 和 FP16 / INT8，看显存怎样成倍变化。',
       objectives: [
         '说清 Prefill 与 Decode 两个阶段，以及无 KV Cache 时多做了多少计算',
         '会用公式估算 KV Cache 的显存占用',
@@ -571,7 +567,6 @@ export const act4: Act = {
       tags: ['解码', '贪心', '束搜索', '温度', 'Top-k', 'Top-p'],
       labTitle: '生成策略驾驶舱',
       labTeaser: '同一棵概率树，用贪心、束搜索（k=1~4）和温度采样各走一遍，抽 200 条看看会写出什么句子。',
-      labHint: '同一棵概率树，三种走法。切到“束搜索”看它如何放弃眼前的 45%、找到总分更高的句子；切到“采样”，调温度与 Top-k/Top-p，再抽 200 条看看会写出什么。',
       objectives: [
         '区分贪心解码、束搜索与随机采样的工作方式',
         '解释束搜索为何能“少后悔”，又为何不总适合聊天',

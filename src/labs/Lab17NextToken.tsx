@@ -126,7 +126,7 @@ export default function Lab17NextToken() {
   const baseProbs = softmax(logits, 1);
 
   const kEff = clamp(topK, 1, n);
-  const { finalProbs, order, kept } = useMemo(() => {
+  const { finalProbs } = useMemo(() => {
     const T = clamp(temperature, 0.05, 3);
     const tp = softmax(logits, T);
     const ord = tp.map((p, i) => ({ p, i })).sort((a, b) => b.p - a.p);
@@ -141,7 +141,7 @@ export default function Lab17NextToken() {
     const filtered = tp.map((p, i) => (allowed.has(i) ? p : 0));
     const sum = filtered.reduce((a, b) => a + b, 0) || 1;
     const fp = filtered.map((p) => p / sum);
-    return { finalProbs: fp, order: ord, kept: allowed };
+    return { finalProbs: fp };
   }, [logits.join(','), temperature, kEff, topP, n]);
 
   const entropy = -finalProbs.reduce((acc, p) => acc + (p > 1e-12 ? p * Math.log2(p) : 0), 0);

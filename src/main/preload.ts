@@ -17,17 +17,12 @@ const api = {
     addMemory: (content: string) => ipcRenderer.invoke('ai:memory:add', content),
     deleteMemory: (id: string) => ipcRenderer.invoke('ai:memory:delete', id),
     clearMemories: () => ipcRenderer.invoke('ai:memory:clear'),
-    clearAll: () => ipcRenderer.invoke('ai:store:clearAll'),
-    openExternal: (url: string) => ipcRenderer.invoke('ai:openExternal', url),
     copyText: (text: string) => ipcRenderer.invoke('ai:clipboard', text),
     onStream: (cb: (data: unknown) => void) => {
       const handler = (_e: unknown, data: unknown) => cb(data);
       ipcRenderer.on('ai:stream', handler);
       return () => ipcRenderer.removeListener('ai:stream', handler);
     },
-  },
-  app: {
-    info: () => ipcRenderer.invoke('app:info'),
   },
 };
 

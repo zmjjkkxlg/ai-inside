@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Eraser, Plus } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
+import { LabBtn, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
 import { clamp, roundRect, sigmoid, withAlpha } from '../lib/math';
 

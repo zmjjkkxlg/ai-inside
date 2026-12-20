@@ -1,8 +1,9 @@
-import { BrowserWindow, clipboard, ipcMain, shell } from 'electron';
-import { loadConfig, publicConfig, saveConfig, PROVIDERS, type AiConfig } from './config';
-import { loadStore, saveStore, newId, type ChatStore, type ConversationSummary } from './memory';
+import { BrowserWindow, clipboard, ipcMain } from 'electron';
+import { publicConfig, saveConfig, PROVIDERS, type AiConfig } from './config';
+import { addMemory, loadStore, saveStore, newId, type ConversationSummary } from './memory';
 import { skillSummaries } from './skills';
 import { abortRequest, runChat, testConnection, type ChatPayload } from './chat';
+import { DEFAULT_CONVERSATION_TITLE } from '../shared/ai-config';
 
 export function registerIpc(getWindow: () => BrowserWindow | null): void {
   ipcMain.handle('ai:config:get', () => publicConfig());
@@ -26,7 +27,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
     const s = loadStore();
     const conv: ConversationSummary = {
       id: newId('c'),
-      title: '新对话',
+      title: DEFAULT_CONVERSATION_TITLE,
       chapterId,
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -63,11 +64,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
 
   ipcMain.handle('ai:memory:add', (_e, content: string) => {
     const s = loadStore();
-    const t = content.trim().slice(0, 300);
-    if (t && !s.memories.some((x) => x.content === t)) {
-      s.memories.push({ id: newId('mem'), content: t, createdAt: Date.now() });
-      saveStore(s);
-    }
+    if (addMemory(s, content)) saveStore(s);
     return s.memories;
   });
   ipcMain.handle('ai:memory:delete', (_e, id: string) => {
@@ -83,22 +80,7 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
     return s.memories;
   });
 
-  ipcMain.handle('ai:store:clearAll', () => {
-    const s: ChatStore = { conversations: [], activeId: null, memories: [] };
-    saveStore(s);
-    return s;
-  });
-
-  ipcMain.handle('ai:openExternal', (_e, url: string) => {
-    if (typeof url === 'string' && /^https?:\/\//.test(url)) void shell.openExternal(url);
-  });
-
   ipcMain.handle('ai:clipboard', (_e, text: string) => {
     if (typeof text === 'string') clipboard.writeText(text);
   });
-
-  ipcMain.handle('app:info', () => ({
-    version: process.env.npm_package_version || '1.0.0',
-    platform: process.platform,
-  }));
 }

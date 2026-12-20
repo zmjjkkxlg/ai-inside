@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, sigmoid, withAlpha } from '../lib/math';
+import { clamp, gauss, mulberry32, sigmoid, withAlpha } from '../lib/math';
 
 type InitKey = 'tiny' | 'small' | 'xavier' | 'he' | 'large';
 type ActKey = 'sigmoid' | 'tanh' | 'relu';
@@ -17,14 +17,6 @@ const INIT_OPTIONS: { value: InitKey; label: string }[] = [
 
 const D = 32;
 const B = 24;
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 function actValue(z: number, act: ActKey) {
   if (act === 'relu') return Math.max(0, z);

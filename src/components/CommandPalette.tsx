@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CornerDownLeft, Search, X } from 'lucide-react';
+import { CornerDownLeft, Search } from 'lucide-react';
 import { ACTS, CHAPTERS } from '../content';
 import { goChapter } from '../lib/nav';
 

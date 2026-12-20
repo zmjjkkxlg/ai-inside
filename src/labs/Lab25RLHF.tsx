@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Check, RefreshCw, Scale, ShieldAlert, ShieldCheck, Shuffle, ThumbsUp, Users } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
-import { clamp, mulberry32, sigmoid, softmax, withAlpha } from '../lib/math';
+import { LabBtn, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
+import { clamp, mulberry32, sigmoid, softmax } from '../lib/math';
 
 type Resp = {
   id: string;

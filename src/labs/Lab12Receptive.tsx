@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Pause, MousePointerClick } from 'lucide-react';
 import * as THREE from 'three';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
+import { LabBtn, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { ThreeStage, type ThreeBuildApi, type ThreeHandle } from '../components/ThreeStage';
 import { clamp } from '../lib/math';
 

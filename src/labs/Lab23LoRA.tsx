@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, roundRect, withAlpha } from '../lib/math';
+import { clamp, gauss, mulberry32 } from '../lib/math';
 
 type ModuleKey = 'q' | 'k' | 'v' | 'o' | 'ffn';
 
@@ -16,14 +16,6 @@ const MODULES: { key: ModuleKey; name: string; full: (d: number) => number; lora
 
 const R = 8;
 const WEIGHTS = [1, 0.8, 0.58, 0.42, 0.3, 0.21, 0.14, 0.08];
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 const COMPS = (() => {
   const rng = mulberry32(20240423);

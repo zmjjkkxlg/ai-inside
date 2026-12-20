@@ -65,3 +65,10 @@ export function saveStore(store: ChatStore): void {
 export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
+
+export function addMemory(store: ChatStore, raw: string): boolean {
+  const content = raw.trim().slice(0, 300);
+  if (!content || store.memories.some((x) => x.content === content)) return false;
+  store.memories.push({ id: newId('mem'), content, createdAt: Date.now() });
+  return true;
+}

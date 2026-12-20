@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType } from 'react';
 
 export interface QuizQuestion {
   q: string;
@@ -24,7 +24,6 @@ export interface Chapter {
   tags: string[];
   labTitle: string;
   labTeaser: string;
-  labHint: string;
   objectives: string[];
   glossary: GlossaryItem[];
   analogy: { title: string; body: string };
@@ -34,7 +33,6 @@ export interface Chapter {
   quiz: QuizQuestion[];
   Principles: ComponentType;
   Lab: ComponentType;
-  onResetRef?: ReactNode;
 }
 
 export interface Act {

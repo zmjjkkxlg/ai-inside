@@ -3,18 +3,10 @@ import { Shuffle } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, roundRect, solveLinear, withAlpha } from '../lib/math';
+import { clamp, gauss, mulberry32, roundRect, solveLinear, withAlpha } from '../lib/math';
 
 const DEG_MAX = 12;
 const trueFn = (x: number) => Math.sin(1.7 * x) + 0.25 * x;
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 function legendre(x: number, k: number) {
   if (k === 0) return 1;

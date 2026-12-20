@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ShieldCheck, ShieldAlert, Thermometer } from 'lucide-react';
+import { ShieldCheck, ShieldAlert } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabNote, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, roundRect, withAlpha } from '../lib/math';
+import { clamp } from '../lib/math';
 
 type Item = {
   cat: '事实' | '常识' | '未知' | '安全';
@@ -146,7 +146,7 @@ export default function Lab29Eval() {
       ctx.stroke();
       ctx.setLineDash([]);
       // points
-      evalData.normals.forEach((n, i) => {
+      evalData.normals.forEach((n) => {
         if (!n.answered) return;
         ctx.beginPath();
         ctx.arc(X(n.conf), Y(n.pCorr), 4.5, 0, Math.PI * 2);

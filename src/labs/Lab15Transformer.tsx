@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
-import * as THREE from 'three';
 import type * as ThreeNS from 'three';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabToggle, StatTile } from '../components/lab-kit';
 import { makeTextSprite, ThreeStage, type ThreeBuildApi, type ThreeHandle } from '../components/ThreeStage';
-import { clamp } from '../lib/math';
 
 const STEPS = [
   { n: '①', short: '词元', title: '输入词元', kicker: 'TOKENS' },

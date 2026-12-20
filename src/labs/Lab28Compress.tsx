@@ -3,17 +3,9 @@ import { Pause, Play, RefreshCw } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, roundRect, softmax, withAlpha } from '../lib/math';
+import { clamp, gauss, mulberry32, roundRect, softmax, withAlpha } from '../lib/math';
 
 type Tab = 'quant' | 'distill' | 'prune';
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 // ================= shared visuals =================
 function cellColor(v: number, norm: number) {
@@ -24,11 +16,6 @@ function cellColor(v: number, norm: number) {
   const neg = [79, 125, 255];
   const tgt = c >= 0 ? pos : neg;
   return `rgb(${Math.round(dark[0] + (tgt[0] - dark[0]) * a)},${Math.round(dark[1] + (tgt[1] - dark[1]) * a)},${Math.round(dark[2] + (tgt[2] - dark[2]) * a)})`;
-}
-
-function fmtParamsShort(n: number) {
-  if (n >= 1e9) return `${(n / 1e9).toFixed(n >= 1e11 ? 0 : 1)}B`;
-  return `${(n / 1e9).toFixed(2)}B`;
 }
 
 const PARAM_OPTIONS = [7e9, 70e9, 405e9];

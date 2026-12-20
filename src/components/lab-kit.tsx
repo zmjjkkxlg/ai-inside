@@ -160,37 +160,3 @@ export function StatTile({
 export function LabNote({ children }: { children: ReactNode }) {
   return <div className="lab-note">{children}</div>;
 }
-
-export function Legend({
-  items,
-}: {
-  items: { color: string; label: string; dashed?: boolean }[];
-}) {
-  return (
-    <div className="lab-legend">
-      {items.map((it) => (
-        <span key={it.label} className="legend-item">
-          <i style={{ background: it.color, borderStyle: it.dashed ? 'dashed' : 'solid' }} />
-          {it.label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-export function ControlGroup({
-  title,
-  children,
-  className = '',
-}: {
-  title?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={`ctl-group ${className}`}>
-      {title && <div className="ctl-group-title">{title}</div>}
-      {children}
-    </div>
-  );
-}

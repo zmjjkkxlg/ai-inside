@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, StepForward, Terminal } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabSlider, LabToggle, StatTile } from '../components/lab-kit';
+import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { clamp } from '../lib/math';
 
 type Strategy = 'direct' | 'cot' | 'react' | 'reflect';
@@ -84,12 +84,10 @@ function planSentence(items: PlanItem[], total: number) {
 function buildScript(strategy: Strategy, budget: number, maxSteps: number, tools: Record<ToolKey, boolean>): Script {
   const steps: LogStep[] = [];
   let calls = 0;
-  let stopped = false;
   const used = new Set<string>();
   const add = (kind: StepKind, text: string, tool?: string) => steps.push({ kind, text, tool });
   const tool = (name: string, args: string, obs: string, key: ToolKey) => {
     if (calls >= maxSteps) {
-      stopped = true;
       add('stop', `已达到最大工具步数 ${maxSteps}：无法继续调用 ${name}，任务被硬性中止。`);
       return false;
     }
@@ -164,19 +162,19 @@ function buildScript(strategy: Strategy, budget: number, maxSteps: number, tools
 
   // weather
   if (tools.weather) {
-    if (!tool('check_weather', '杭州, 周六', OBS.weather, 'weather')) return finishStopped(strategy, budget, calls, steps, used, true);
+    if (!tool('check_weather', '杭州, 周六', OBS.weather, 'weather')) return finishStopped(calls, steps, used);
   } else {
     add('thought', '天气工具不可用，只能假设周六天气不错（未经核实）。');
   }
   // spots
   if (tools.spots) {
-    if (!tool('search_attractions', '杭州 西湖 灵隐寺 一日游', OBS.spots, 'spots')) return finishStopped(strategy, budget, calls, steps, used, true);
+    if (!tool('search_attractions', '杭州 西湖 灵隐寺 一日游', OBS.spots, 'spots')) return finishStopped(calls, steps, used);
   } else {
     add('thought', '景点搜索不可用，只能凭记忆推荐西湖、灵隐寺（门票价格不确定）。');
   }
   // food
   if (tools.food) {
-    if (!tool('search_food', '西湖附近 杭帮菜 人均', OBS.food, 'food')) return finishStopped(strategy, budget, calls, steps, used, true);
+    if (!tool('search_food', '西湖附近 杭帮菜 人均', OBS.food, 'food')) return finishStopped(calls, steps, used);
   } else {
     add('thought', '美食搜索不可用，只能按旧印象估算人均（不确定）。');
   }
@@ -191,7 +189,7 @@ function buildScript(strategy: Strategy, budget: number, maxSteps: number, tools
 
   if (tools.calc) {
     if (!tool('calculate', '75 + 70 + 180 + 80 + 140 + 60', '75 + 70 + 180 + 80 + 140 + 60 = 605（元）', 'calc'))
-      return finishStopped(strategy, budget, calls, steps, used, true);
+      return finishStopped(calls, steps, used);
     total = 605;
     verified = true;
     within = total <= budget;
@@ -246,14 +244,14 @@ function buildScript(strategy: Strategy, budget: number, maxSteps: number, tools
     add('thought', `复核发现：总花费 ${total} 元 > 预算 ${budget} 元，超了 ${(total ?? 0) - budget} 元。必须调整：午餐从楼外楼换成知味观（省 95 元），茶点和晚餐合并为河坊街小吃（省 160 元）。`);
     if (tools.calc) {
       if (!tool('calculate', '75 + 70 + 85 + 60 + 60', '75 + 70 + 85 + 60 + 60 = 350（元）', 'calc'))
-        return finishStopped(strategy, budget, calls, steps, used, true);
+        return finishStopped(calls, steps, used);
       plan = PLAN_REV1;
       total = 350;
       within = total <= budget;
       if (!within) {
         add('thought', `方案 B 仍超预算 ${budget} 元。再砍：取消西湖游船（省 70 元），西湖边步行同样能看风景。`);
         if (!tool('calculate', '75 + 85 + 60 + 60', '75 + 85 + 60 + 60 = 280（元）', 'calc'))
-          return finishStopped(strategy, budget, calls, steps, used, true);
+          return finishStopped(calls, steps, used);
         plan = PLAN_REV2;
         total = 280;
         within = total <= budget;
@@ -321,14 +319,7 @@ function buildScript(strategy: Strategy, budget: number, maxSteps: number, tools
   };
 }
 
-function finishStopped(
-  strategy: Strategy,
-  budget: number,
-  calls: number,
-  steps: LogStep[],
-  used: Set<string>,
-  hasAny: boolean,
-): Script {
+function finishStopped(calls: number, steps: LogStep[], used: Set<string>): Script {
   steps.push({ kind: 'final', text: '（回答不完整）根据已查到的部分信息：西湖与灵隐寺值得一去，但预算和餐饮安排还没来得及确认。' });
   const flags: Flag[] = [];
   if (used.has('weather')) flags.push({ ok: true, text: '天气已核实' });

@@ -3,7 +3,7 @@ import { Pause, Play, RefreshCw, Shuffle, StepForward } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
 import { LabBtn, LabNote, LabSegmented, LabSlider, StatTile } from '../components/lab-kit';
 import { useCanvas } from '../lib/canvas';
-import { clamp, mulberry32, sigmoid } from '../lib/math';
+import { clamp, gauss, mulberry32, sigmoid } from '../lib/math';
 
 type DataKind = 'xor' | 'circle' | 'spiral' | 'moons' | 'linear';
 type ActKind = 'tanh' | 'relu';
@@ -20,14 +20,6 @@ const DATA_LABEL: Record<DataKind, string> = {
 };
 const EPOCHS_PER_TICK = 16;
 const MAX_EPOCHS = 5000;
-
-function gauss(rng: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rng();
-  while (v === 0) v = rng();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
 
 function makeData(kind: DataKind, noise: number, seed: number): Pt[] {
   const rng = mulberry32(seed * 9301 + 49297);

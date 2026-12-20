@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { LabFrame, useLabReset } from '../components/LabFrame';
-import { LabBtn, LabNote, LabSegmented, LabToggle, StatTile } from '../components/lab-kit';
+import { LabBtn, LabSegmented, LabToggle, StatTile } from '../components/lab-kit';
 import { clamp, mulberry32, withAlpha } from '../lib/math';
 
 const N = 12;
